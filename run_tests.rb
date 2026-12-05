@@ -23,26 +23,39 @@ module Exercism
     end
   end
 
+  # Loads a Minitest test file with skip turned off. Exercism starts every test but the
+  # first with skip; a finished exercise should pass all of them.
+  RUBY_RUN_SKIPPED = <<~RUBY
+    require "minitest"
+    Minitest::Test.prepend(Module.new { def skip(*) = nil })
+    load ARGV.shift
+  RUBY
+
   # Ruby starts fast, so each exercise runs on its own.
   def self.run_ruby_tests
     Dir.glob("ruby/*/*test.rb").sort.filter_map do |test_path|
-      passed = system("ruby #{File.basename(test_path)}", chdir: File.dirname(test_path))
+      passed = system("ruby", "-e", RUBY_RUN_SKIPPED, File.basename(test_path), chdir: File.dirname(test_path))
       report("Ruby", test_path, passed).tap { puts }
     end
   end
 
-  # Booting an Erlang VM takes most of a second, so one VM runs every exercise.
+  # Each Elixir exercise is its own Mix project, so each one runs on its own.
+  # Exercism tags every test but the first as :pending, which mix test skips by default;
+  # --include pending runs them all, since a finished exercise should pass every test.
   def self.run_elixir_tests
-    run_in_one_go("Elixir", Dir.glob("elixir/*/*test.exs")) do |results_path, test_paths|
-      system("elixir", "run_elixir_tests.exs", results_path, *test_paths)
-      File.readlines(results_path, chomp: true)
+    Dir.glob("elixir/*/mix.exs").sort.filter_map do |mix_path|
+      passed = system("mix test --include pending", chdir: File.dirname(mix_path))
+      report("Elixir", mix_path, passed).tap { puts }
     end
   end
 
-  # Starting Jest takes most of a second too, so it runs once for every exercise.
+  # Starting Jest takes most of a second, so it runs once for every exercise.
+  # EXERCISM_RUN_SKIPPED makes javascript/babel.config.js turn xtest into test, so the
+  # tests Exercism marks as skipped run too.
   def self.run_javascript_tests
     run_in_one_go("Javascript", Dir.glob("javascript/*/*spec.js")) do |results_path, _|
-      system("node_modules/.bin/jest --no-cache --json --outputFile=#{results_path}", chdir: "javascript")
+      system({ "EXERCISM_RUN_SKIPPED" => "1" },
+             "node_modules/.bin/jest --no-cache --json --outputFile=#{results_path}", chdir: "javascript")
       JSON.parse(File.read(results_path))["testResults"]
         .select { |result| result["status"] == "passed" }
         .map { |result| result["name"] }
