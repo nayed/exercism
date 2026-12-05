@@ -12,7 +12,7 @@ module Exercism
     $stdout.sync = true # keep our lines in order with the test commands' output
     install_javascript_dependencies
 
-    failures = run_ruby_tests + run_elixir_tests + run_javascript_tests
+    failures = run_ruby_tests + run_elixir_tests + run_go_tests + run_javascript_tests
 
     if failures.empty?
       puts paint("All exercises passed", 32)
@@ -46,6 +46,15 @@ module Exercism
     Dir.glob("elixir/*/mix.exs").sort.filter_map do |mix_path|
       passed = system("mix test --include pending", chdir: File.dirname(mix_path))
       report("Elixir", mix_path, passed).tap { puts }
+    end
+  end
+
+  # Each Go exercise is its own module (it has a go.mod), so each one runs on its own.
+  # Exercism's Go tests are never skipped, so plain go test runs all of them.
+  def self.run_go_tests
+    Dir.glob("go/*/go.mod").sort.filter_map do |mod_path|
+      passed = system("go test ./...", chdir: File.dirname(mod_path))
+      report("Go", mod_path, passed).tap { puts }
     end
   end
 

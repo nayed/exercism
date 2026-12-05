@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: erlef/setup-beam@v1
         with:
@@ -21,7 +21,13 @@ jobs:
         with:
           ruby-version: "4.0"
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          # Exercism's Go exercises have no dependencies, so there is nothing to cache.
+          cache: false
+
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
