@@ -1,6 +1,6 @@
 # Exercism
 
-[![Build Status](https://travis-ci.org/nayed/exercism.svg?branch=master)](https://travis-ci.org/nayed/exercism)
+[![Tests](https://github.com/nayed/exercism/actions/workflows/test.yml/badge.svg)](https://github.com/nayed/exercism/actions/workflows/test.yml)
 
 My advance through [Exercism.io](http://exercism.io)
 

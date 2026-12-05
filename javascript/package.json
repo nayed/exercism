@@ -9,14 +9,10 @@
     "url": "https://github.com/nayed/exercism"
   },
   "devDependencies": {
-    "@babel/cli": "^7.4.4",
-    "@babel/core": "^7.4.4",
-    "@babel/preset-env": "^7.4.4",
-    "babel-eslint": "^10.0.1",
-    "babel-jest": "^24.8.0",
-    "eslint": "^5.16.0",
-    "eslint-plugin-import": "^2.17.2",
-    "jest": "^24.8.0"
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2"
   },
   "jest": {
     "modulePathIgnorePatterns": [
@@ -26,21 +22,18 @@
   "babel": {
     "presets": [
       [
-        "@babel/env",
+        "@babel/preset-env",
         {
           "targets": {
             "node": "current"
-          },
-          "useBuiltIns": false
+          }
         }
       ]
     ]
   },
   "scripts": {
     "test": "jest --no-cache ./*",
-    "watch": "jest --no-cache --watch ./*",
-    "lint": "eslint .",
-    "lint-test": "eslint . && jest --no-cache ./* "
+    "watch": "jest --no-cache --watch ./*"
   },
   "license": "MIT",
   "dependencies": {}
